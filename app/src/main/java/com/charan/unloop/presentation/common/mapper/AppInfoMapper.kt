@@ -8,6 +8,7 @@ fun AppInfo.toAppInfoUiModel(isSelected: Boolean = false) = AppInfoUiModel(
     appName = appName,
     packageName = packageName,
     icon = icon,
+    category = category,
     isSelected = isSelected
 )
 

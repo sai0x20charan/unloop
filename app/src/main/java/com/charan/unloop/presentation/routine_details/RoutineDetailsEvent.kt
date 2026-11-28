@@ -1,6 +1,7 @@
 package com.charan.unloop.presentation.routine_details
 
 import com.charan.unloop.data.local.model.enums.UnlockChallengeType
+import com.charan.unloop.presentation.common.model.AppInfoUiModel
 import kotlinx.datetime.DayOfWeek
 
 sealed class RoutineDetailsEvent {
@@ -14,7 +15,7 @@ sealed class RoutineDetailsEvent {
     data object OnSaveRoutineClick : RoutineDetailsEvent()
 
     data class OnInstalledAppSelect(val packageName: String) : RoutineDetailsEvent()
-    data object OnSelectAllAppsClick : RoutineDetailsEvent()
+    data class OnSelectAllAppsClick(val items : List<AppInfoUiModel>) : RoutineDetailsEvent()
 
     data class OnUnlockChallengeTypeChange(val type: UnlockChallengeType) : RoutineDetailsEvent()
     data class OnWaitTimeSecondsChange(val seconds: Int) : RoutineDetailsEvent()

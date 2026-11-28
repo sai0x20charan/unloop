@@ -123,7 +123,7 @@ fun RoutineDetailsScreen(
                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 viewModel.onEvent(RoutineDetailsEvent.OnInstalledAppSelect(it))
             },
-            onAllAppsSelect = { viewModel.onEvent(RoutineDetailsEvent.OnSelectAllAppsClick) },
+            onAllAppsSelect = { viewModel.onEvent(RoutineDetailsEvent.OnSelectAllAppsClick(it)) },
             onClose = { viewModel.onEvent(RoutineDetailsEvent.OnAppsSheetToggle) },
         )
     }

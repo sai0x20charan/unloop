@@ -2,6 +2,7 @@ package com.charan.unloop.data.apps
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import com.charan.unloop.data.model.AppInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,7 +37,8 @@ class InstalledAppsProvider @Inject constructor(
                 AppInfo(
                     packageName = appInfo.packageName,
                     appName = packageManager.getApplicationLabel(appInfo).toString(),
-                    icon = packageManager.getApplicationIcon(appInfo)
+                    icon = packageManager.getApplicationIcon(appInfo),
+                    category = ApplicationInfo.getCategoryTitle(context, appInfo.category)?.toString().orEmpty()
                 )
             }
             .sortedBy { it.appName.lowercase() }
@@ -51,7 +53,8 @@ class InstalledAppsProvider @Inject constructor(
             AppInfo(
                 packageName = packageName,
                 appName = packageManager.getApplicationLabel(applicationInfo).toString(),
-                icon = packageManager.getApplicationIcon(applicationInfo)
+                icon = packageManager.getApplicationIcon(applicationInfo),
+                category = ApplicationInfo.getCategoryTitle(context, applicationInfo.category)?.toString().orEmpty()
             )
         } catch (_: PackageManager.NameNotFoundException) {
             null

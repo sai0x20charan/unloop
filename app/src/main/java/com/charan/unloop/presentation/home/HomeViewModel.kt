@@ -13,6 +13,7 @@ import com.charan.unloop.presentation.common.model.toggleSelectAll
 import com.charan.unloop.presentation.common.mapper.toCurrentSessionUiModel
 import com.charan.unloop.presentation.common.mapper.toInstantSessionUiModel
 import com.charan.unloop.data.local.model.enums.UnlockChallengeType
+import com.charan.unloop.presentation.common.model.AppInfoUiModel
 import com.charan.unloop.session.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
@@ -119,7 +120,7 @@ class HomeViewModel @Inject constructor(
             is HomeEvent.OnHourChange -> handleHourChange(event.hour)
             is HomeEvent.OnMinuteChange -> handleMinuteChange(event.minute)
             is HomeEvent.OnPresetDurationSelect -> handlePresetDurationSelect(event.durationMinutes)
-            HomeEvent.OnSelectAllApps -> handleSelectAllApps()
+            is HomeEvent.OnSelectAllApps -> handleSelectAllApps(event.items)
             HomeEvent.OnInstantSessionCustomizeToggle -> handleSessionCustomizeToggle()
             HomeEvent.OnAppsSheetDismiss -> _state.update {
                 it.copy(instantSessionUiModel = it.instantSessionUiModel.copy(showBottomSheet = false))
@@ -235,11 +236,11 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun handleSelectAllApps() {
+    private fun handleSelectAllApps(items: List<AppInfoUiModel>) {
         _state.update {
             it.copy(
                 instantSessionUiModel = it.instantSessionUiModel.copy(
-                    installedApps = it.instantSessionUiModel.installedApps.toggleSelectAll()
+                    installedApps = it.instantSessionUiModel.installedApps.toggleSelectAll(items)
                 )
             )
         }

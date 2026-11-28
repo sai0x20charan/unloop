@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,7 +39,7 @@ import kotlinx.coroutines.launch
 fun SelectAppsSheet(
     apps: List<AppInfoUiModel>,
     onAppSelect: (String) -> Unit,
-    onAllAppsSelect: () -> Unit,
+    onAllAppsSelect: (List<AppInfoUiModel>) -> Unit,
     onClose: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -51,6 +52,7 @@ fun SelectAppsSheet(
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = sheetState,
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
