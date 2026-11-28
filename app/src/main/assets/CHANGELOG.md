@@ -1,3 +1,4 @@
-## Bug Fixes
+## New Features
 
-- Fixed app blocking detection when using split-screen mode.
+- Added custom accent color themes in Settings.
+- Added app category filters when selecting apps to block.
