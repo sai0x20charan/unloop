@@ -4,9 +4,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,12 +27,14 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -55,10 +62,12 @@ import com.charan.unloop.presentation.common.components.SectionHeader
 import com.charan.unloop.presentation.common.components.toScreenContentPadding
 import com.charan.unloop.presentation.common.showToast
 import com.charan.unloop.presentation.settings.components.LoadingDialog
+import com.charan.unloop.presentation.settings.components.SeedColorPicker
 import com.charan.unloop.presentation.settings.components.SettingsSwitchItem
 import com.charan.unloop.presentation.settings.components.ThemeOptionButtonGroup
 import com.charan.unloop.presentation.settings.components.TimeFormatOptionButtonGroup
 import com.charan.unloop.presentation.theme.IndexItem
+import com.charan.unloop.presentation.theme.isDarkTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -170,8 +179,45 @@ fun SettingsScreen(
                         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                         viewModel.onEvent(SettingsEvent.OnDynamicColorsChange(it))
                     },
-                    leadingIcon = Icons.Rounded.ColorLens
+                    leadingIcon = Icons.Rounded.ColorLens,
                 )
+
+                AnimatedVisibility(
+                    visible = !state.isDynamicColorsEnabled,
+                    enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                    exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                        fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                ) {
+                    CustomSegmentedListItem(
+                        indexItem = IndexItem.MIDDLE,
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        headLineContent = {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Palette,
+                                    contentDescription = null,
+                                )
+                                Text(stringResource(R.string.accent_color))
+                            }
+                        },
+                        supportingContent = {
+                            SeedColorPicker(
+                                colors = state.themeColors,
+                                selectedColor = state.seedColor,
+
+                                onColorSelect = {
+                                    viewModel.onEvent(SettingsEvent.OnSeedColorSelect(it))
+                                },
+
+                            )
+                        },
+                    )
+                }
 
                     SettingsSwitchItem(
                         title = stringResource(R.string.use_amoled_theme),

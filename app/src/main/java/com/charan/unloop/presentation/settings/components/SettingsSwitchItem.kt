@@ -11,12 +11,13 @@ import com.charan.unloop.presentation.theme.IndexItem
 
 @Composable
 fun SettingsSwitchItem(
-    title: String,
+    modifier: Modifier = Modifier,
+            title: String,
     index: IndexItem,
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     leadingIcon: ImageVector,
-    modifier: Modifier = Modifier
+    supportingContent : @Composable (() -> Unit)? = null,
 ) {
     CustomSegmentedListItem(
         indexItem = index,
@@ -37,6 +38,7 @@ fun SettingsSwitchItem(
         },
         onClick = {
             onCheckedChange(!isChecked)
-        }
+        },
+        supportingContent = supportingContent
     )
 }

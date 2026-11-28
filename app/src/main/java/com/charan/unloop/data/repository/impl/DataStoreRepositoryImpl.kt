@@ -7,14 +7,19 @@ import android.content.IntentFilter
 import android.database.ContentObserver
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.charan.unloop.core.di.ApplicationScope
+import com.charan.unloop.core.utils.isAndroid12OrAbove
 import com.charan.unloop.data.model.ThemeOptions
 import com.charan.unloop.data.model.TimeFormatOptions
 import com.charan.unloop.data.repository.DataStoreRepository
+import com.charan.unloop.presentation.theme.defaultSeedColor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import kotlinx.coroutines.flow.shareIn
@@ -41,6 +47,8 @@ class DataStoreRepositoryImpl @Inject constructor(
         private val KEY_AMOLED_THEME = booleanPreferencesKey("amoled_theme")
 
         private val KEY_HAPTICS = booleanPreferencesKey("haptics")
+
+        private val KEY_SEED_COLOR = intPreferencesKey("seed_color")
     }
 
     override val timeFormat: Flow<TimeFormatOptions> = context.dataStore.data.map { preferences ->
@@ -97,14 +105,21 @@ class DataStoreRepositoryImpl @Inject constructor(
         }
 
     override suspend fun setDynamicColorsEnabled(isEnabled: Boolean) {
+
         context.dataStore.edit { preferences ->
             preferences[KEY_DYNAMIC_COLORS] = isEnabled
         }
     }
 
     override val isDynamicColorsEnabled: Flow<Boolean>
-        get() = context.dataStore.data.map { pref ->
-            pref[KEY_DYNAMIC_COLORS] ?: true
+        get() {
+            if (isAndroid12OrAbove()) {
+                return context.dataStore.data.map { pref ->
+                    pref[KEY_DYNAMIC_COLORS] ?: true
+                }
+            } else{
+                return flowOf(false)
+            }
         }
 
     override suspend fun setAmoledThemeEnabled(isEnabled: Boolean) {
@@ -127,6 +142,18 @@ class DataStoreRepositoryImpl @Inject constructor(
     override val isHapticsEnabled: Flow<Boolean>
         get() = context.dataStore.data.map { pref ->
             pref[KEY_HAPTICS] ?: true
+        }
+
+
+    override suspend fun setSeedColor(color: Color) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_SEED_COLOR] = color.toArgb()
+        }
+    }
+
+    override val seedColor: Flow<Color>
+        get() = context.dataStore.data.map { pref ->
+            pref[KEY_SEED_COLOR]?.let(::Color) ?: defaultSeedColor
         }
 }
 

@@ -49,3 +49,8 @@ fun Context.launchUrl(url: String) {
         showToast(ToastMessage.Res(R.string.no_browser_found))
     }
 }
+
+
+fun isAndroid12OrAbove() : Boolean{
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+}

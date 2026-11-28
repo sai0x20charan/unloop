@@ -1,5 +1,6 @@
 package com.charan.unloop.data.repository
 
+import androidx.compose.ui.graphics.Color
 import com.charan.unloop.data.model.ThemeOptions
 import com.charan.unloop.data.model.TimeFormatOptions
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,11 @@ interface DataStoreRepository {
     suspend fun setDynamicColorsEnabled(isEnabled: Boolean)
 
     val isDynamicColorsEnabled: Flow<Boolean>
+
+
+    suspend fun setSeedColor(color : Color)
+
+    val seedColor : Flow<Color>
 
     suspend fun setAmoledThemeEnabled(isEnabled: Boolean)
 

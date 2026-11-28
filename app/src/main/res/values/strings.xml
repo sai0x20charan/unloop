@@ -95,6 +95,7 @@
     <string name="settings_haptic_feedback">Haptic feedback</string>
     <string name="theme">Theme</string>
     <string name="use_dynamic_color">Use Dynamic Color</string>
+    <string name="accent_color">Accent color</string>
     <string name="use_amoled_theme">AMOLED dark</string>
     <string name="system">System</string>
     <string name="light">Light</string>
@@ -282,4 +283,5 @@
     <string name="backup_import_failed">Could not finish importing the backup.</string>
     <string name="backup_exporting">Exporting data</string>
     <string name="backup_importing">Importing data</string>
+    <string name="dynamic_colors_not_supported">Dynamic colors are not supported on this device.</string>
 </resources>

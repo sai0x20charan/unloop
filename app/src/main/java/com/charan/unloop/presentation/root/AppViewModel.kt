@@ -1,5 +1,6 @@
 package com.charan.unloop.presentation.root
 
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.charan.unloop.data.model.ThemeOptions
@@ -8,9 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,23 +32,43 @@ class AppViewModel @Inject constructor(
     }
 
     private fun observeAppState() = viewModelScope.launch {
-        combine(
+        val themePrefs = combine(
             dataStoreRepository.theme,
             dataStoreRepository.isDynamicColorsEnabled,
             dataStoreRepository.isAmoledThemeEnabled,
+            dataStoreRepository.seedColor
+        ) { theme, dynamic, amoled, seedColor ->
+            ThemePrefs(
+                theme = theme,
+                dynamicColorsEnabled = dynamic,
+                isAmoledThemeEnabled = amoled,
+                seedColor = seedColor
+            )
+        }
+
+        combine(
+            themePrefs,
             dataStoreRepository.isHapticsEnabled,
             dataStoreRepository.isOnboardingCompleted
-        ) { theme, dynamic, amoled, haptics, onboarding ->
+        ) { prefs, haptics, onboarding ->
             _state.update {
                 it.copy(
                     isLoading = false,
-                    theme = theme,
-                    dynamicColorsEnabled = dynamic,
-                    isAmoledThemeEnabled = amoled,
+                    theme = prefs.theme,
+                    dynamicColorsEnabled = prefs.dynamicColorsEnabled,
+                    isAmoledThemeEnabled = prefs.isAmoledThemeEnabled,
                     isHapticsEnabled = haptics,
-                    isOnboardingCompleted = onboarding
+                    isOnboardingCompleted = onboarding,
+                    seedColor = prefs.seedColor
                 )
             }
         }.collect()
     }
+
+    private data class ThemePrefs(
+        val theme: ThemeOptions,
+        val dynamicColorsEnabled: Boolean,
+        val isAmoledThemeEnabled: Boolean,
+        val seedColor: Color
+    )
 }

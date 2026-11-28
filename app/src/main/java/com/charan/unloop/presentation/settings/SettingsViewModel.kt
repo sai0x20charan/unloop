@@ -1,6 +1,7 @@
 package com.charan.unloop.presentation.settings
 
 import android.net.Uri
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.charan.unloop.R
@@ -8,10 +9,12 @@ import com.charan.unloop.presentation.common.ToastMessage
 import com.charan.unloop.core.utils.GITHUB_URL
 import com.charan.unloop.core.utils.PLAY_STORE_URL
 import com.charan.unloop.core.utils.getAppVersionWithVersionCode
+import com.charan.unloop.core.utils.isAndroid12OrAbove
 import com.charan.unloop.data.model.ThemeOptions
 import com.charan.unloop.data.repository.BackupRepository
 import com.charan.unloop.data.repository.DataStoreRepository
 import com.charan.unloop.presentation.settings.SettingsEffect.*
+import com.charan.unloop.presentation.theme.seedColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,7 +84,12 @@ class SettingsViewModel @Inject constructor(
             SettingsEvent.OnImportDataClick -> sendEffect(SelectBackupFile)
             is SettingsEvent.OnBackupDestinationSelected -> handleExport(event.uri)
             is SettingsEvent.OnBackupFileSelected -> handleImport(event.uri)
+            is SettingsEvent.OnSeedColorSelect -> handleSeedColorSelect(event.seedColor)
         }
+    }
+
+    private fun handleSeedColorSelect(seedColor : Color) = viewModelScope.launch {
+        dataStore.setSeedColor(seedColor)
     }
 
     private fun handleExport(destinationUri: Uri) = viewModelScope.launch {
@@ -128,14 +136,17 @@ class SettingsViewModel @Inject constructor(
             dataStore.theme,
             dataStore.isDynamicColorsEnabled,
             dataStore.isAmoledThemeEnabled,
-            dataStore.isHapticsEnabled
-        ) { theme, dynamic, amoled, haptics ->
+            dataStore.isHapticsEnabled,
+            dataStore.seedColor
+        ) { theme, dynamic, amoled, haptics, seedColor ->
             _state.update {
                 it.copy(
                     theme = theme,
                     isDynamicColorsEnabled = dynamic,
                     isAmoledThemeEnabled = amoled,
-                    isHapticsEnabled = haptics
+                    isHapticsEnabled = haptics,
+                    seedColor = seedColor,
+
                 )
             }
         }.collect()
@@ -146,7 +157,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun setDynamicColorsEnabled(isEnabled: Boolean) = viewModelScope.launch {
-        dataStore.setDynamicColorsEnabled(isEnabled)
+        if(isAndroid12OrAbove()) {
+            dataStore.setDynamicColorsEnabled(isEnabled)
+        } else{
+            sendEffect(ShowToast(ToastMessage.Res(R.string.dynamic_colors_not_supported)))
+        }
     }
 
     private fun setAmoledThemeEnabled(isEnabled: Boolean) = viewModelScope.launch {
