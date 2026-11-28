@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,21 +29,30 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,7 +75,7 @@ fun AppsList(
     modifier: Modifier = Modifier,
     apps: List<AppInfoUiModel>,
     onAppSelect: (String) -> Unit,
-    onAllAppsSelect: () -> Unit,
+    onAllAppsSelect: (List<AppInfoUiModel>) -> Unit,
     contentPaddingValues: PaddingValues = PaddingValues(),
     onStartSearching: () -> Unit = {}
 
@@ -83,9 +94,33 @@ fun AppsList(
     }
 
     val query = textFieldState.text.toString().trim()
-    val filteredApps = remember(apps, query) {
-        if (query.isEmpty()) apps else apps.filter { app ->
-            app.appName.contains(query, ignoreCase = true)
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
+
+    val categories = remember(apps) {
+        val namedCategories = apps
+            .map { it.category }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+        val hasUncategorized = apps.any { it.category.isBlank() }
+        if (namedCategories.isEmpty()) {
+            emptyList()
+        } else if (hasUncategorized) {
+            namedCategories + ""
+        } else {
+            namedCategories
+        }
+    }
+
+    val filteredApps = remember(apps, query, selectedCategory) {
+        apps.filter { app ->
+            val matchesCategory = when (selectedCategory) {
+                null -> true
+                "" -> app.category.isBlank()
+                else -> app.category == selectedCategory
+            }
+            val matchesQuery = query.isEmpty() || app.appName.contains(query, ignoreCase = true)
+            matchesCategory && matchesQuery
         }
     }
     val inputField = @Composable {
@@ -134,9 +169,71 @@ fun AppsList(
                 content = inputField,
             )
         }
+        if (categories.isNotEmpty()) {
+            item(key = "category_filters") {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    item(key = "category_all") {
+                        val isSelected = selectedCategory == null
+                        ToggleButton(
+                            checked = isSelected,
+                            onCheckedChange = {
+                                if (!isSelected) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                    selectedCategory = null
+                                }
+                            },
+                            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                            content = {
+                                Text(stringResource(R.string.apps_category_all))
+
+                            },
+                            colors = ToggleButtonDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                            )
+
+                        )
+                    }
+                    itemsIndexed(
+                        items = categories,
+                        key = { _, category -> category },
+                    ) { index, category ->
+                        val isSelected = selectedCategory == category
+                        val label = category.ifBlank { stringResource(R.string.apps_category_other) }
+                        ToggleButton(
+                            checked = isSelected,
+                            onCheckedChange = {
+                                if (!isSelected) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                    selectedCategory = category
+                                }
+                            },
+                            shapes = when(index){
+                                categories.size -1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+
+
+                            },
+                            colors = ToggleButtonDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                            ),
+                            content = {
+                                Text(label)
+
+                            }
+                        )
+                    }
+                }
+            }
+        }
         item(key = "select_all_apps") {
+            val isSelectAllVisible = filteredApps.isNotEmpty()
             AnimatedVisibility(
-                visible = query.isEmpty(),
+                visible = isSelectAllVisible,
                 modifier = Modifier.fillMaxWidth(),
                 enter = expandVertically(
                     animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
@@ -147,10 +244,10 @@ fun AppsList(
                     shrinkTowards = Alignment.Top,
                 ) + fadeOut(animationSpec = tween(durationMillis = 120)),
             ) {
-                val selectedCount = apps.count { it.isSelected }
+                val selectedCount = filteredApps.count { it.isSelected }
                 val selectionState = when {
-                    apps.isEmpty() || selectedCount == 0 -> ToggleableState.Off
-                    selectedCount == apps.size -> ToggleableState.On
+                    filteredApps.isEmpty() || selectedCount == 0 -> ToggleableState.Off
+                    selectedCount == filteredApps.size -> ToggleableState.On
                     else -> ToggleableState.Indeterminate
                 }
 
@@ -163,10 +260,10 @@ fun AppsList(
                         .clip(RoundedCornerShape(20.dp))
                         .triStateToggleable(
                             state = selectionState,
-                            enabled = apps.isNotEmpty() && query.isEmpty(),
+                            enabled = isSelectAllVisible,
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                onAllAppsSelect()
+                                onAllAppsSelect(filteredApps)
                             },
                             role = Role.Checkbox,
                         ),
@@ -189,14 +286,14 @@ fun AppsList(
                         TriStateCheckbox(
                             state = selectionState,
                             onClick = null,
-                            enabled = apps.isNotEmpty() && query.isEmpty(),
+                            enabled = isSelectAllVisible,
                         )
                     }
                 }
             }
         }
 
-        if (query.isNotEmpty() && filteredApps.isEmpty()) {
+        if ((query.isNotEmpty() || selectedCategory != null) && filteredApps.isEmpty()) {
             item(key = "no_search_results") {
                 Text(
                     text = stringResource(R.string.apps_no_search_results),

@@ -14,7 +14,7 @@ import com.charan.unloop.presentation.common.model.AppInfoUiModel
 fun BlockAppsPage(
     appsList: List<AppInfoUiModel>,
     onAppSelect: (String) -> Unit,
-    onSelectAllApps: () -> Unit,
+    onSelectAllApps: (List<AppInfoUiModel>) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(start = 16.dp, top = 0.dp, end = 16.dp, bottom = 16.dp)
 ) {

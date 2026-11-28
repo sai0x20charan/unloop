@@ -1,5 +1,7 @@
 package com.charan.unloop.presentation.home
 
+import com.charan.unloop.presentation.common.model.AppInfoUiModel
+
 sealed class HomeEvent {
     data class OnAppClicked(val packageName: String) : HomeEvent()
     data class OnHourChange(val hour: String) : HomeEvent()
@@ -11,7 +13,7 @@ sealed class HomeEvent {
 
     data object OnAppsSheetDismiss : HomeEvent()
 
-    data object OnSelectAllApps : HomeEvent()
+    data class OnSelectAllApps(val items : List<AppInfoUiModel>) : HomeEvent()
 
     data object OnEditSessionTime : HomeEvent()
 

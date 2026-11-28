@@ -13,6 +13,7 @@ import com.charan.unloop.presentation.common.model.toggleAppSelection
 import com.charan.unloop.presentation.common.model.toggleSelectAll
 import com.charan.unloop.presentation.common.mapper.toRoutineEntity
 import com.charan.unloop.presentation.common.mapper.toRoutineUiModel
+import com.charan.unloop.presentation.common.model.AppInfoUiModel
 import com.charan.unloop.session.SessionManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -82,7 +83,7 @@ class RoutineDetailsViewModel @AssistedInject constructor(
             is RoutineDetailsEvent.OnStartTimeChange -> handleStartTimeChange(event.hour, event.minute)
             RoutineDetailsEvent.OnStartTimeToggle -> handleShowStartTimeDialog()
             is RoutineDetailsEvent.OnInstalledAppSelect -> handleInstalledAppSelect(event.packageName)
-            RoutineDetailsEvent.OnSelectAllAppsClick -> handleSelectAllAppsClick()
+            is RoutineDetailsEvent.OnSelectAllAppsClick -> handleSelectAllAppsClick(event.items)
             is RoutineDetailsEvent.OnUnlockChallengeTypeChange -> handleUnlockChallengeTypeChange(event.type)
             is RoutineDetailsEvent.OnWaitTimeSecondsChange -> handleWaitTimeSecondsChange(event.seconds)
             is RoutineDetailsEvent.OnSessionControlsLockedChange -> handleSessionControlLockChange(event.locked)
@@ -122,9 +123,9 @@ class RoutineDetailsViewModel @AssistedInject constructor(
         }
     }
 
-    private fun handleSelectAllAppsClick() {
+    private fun handleSelectAllAppsClick(items: List<AppInfoUiModel>) {
         _state.update { state ->
-            state.copy(installedApps = state.installedApps.toggleSelectAll())
+            state.copy(installedApps = state.installedApps.toggleSelectAll(items))
         }
     }
 

@@ -430,7 +430,7 @@ fun HomeScreen(
                 viewModel.onEvent(HomeEvent.OnAppClicked(it))
             },
             onAllAppsSelect = {
-                viewModel.onEvent(HomeEvent.OnSelectAllApps)
+                viewModel.onEvent(HomeEvent.OnSelectAllApps(it))
             },
             onClose = { viewModel.onEvent(HomeEvent.OnAppsSheetDismiss) },
         )
