@@ -159,9 +159,11 @@ dependencies {
     implementation(libs.aboutlibraries.compose.m3)
 
 
-        implementation (libs.androidx.compose.adaptive)
-        implementation (libs.androidx.compose.adaptive.layout)
-        implementation (libs.androidx.compose.adaptive.navigation)
-        implementation (libs.androidx.compose.adaptive.navigation3)
+    implementation(libs.androidx.compose.adaptive)
+    implementation(libs.androidx.compose.adaptive.layout)
+    implementation(libs.androidx.compose.adaptive.navigation)
+    implementation(libs.androidx.compose.adaptive.navigation3)
+    implementation(libs.material.kolor.material3)
+    implementation(libs.androidx.graphics.shapes)
 
 }

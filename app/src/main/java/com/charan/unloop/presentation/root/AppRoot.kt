@@ -24,7 +24,8 @@ fun AppRoot(
     UnloopTheme(
         darkTheme = state.theme.isDarkTheme(),
         dynamicColor = state.dynamicColorsEnabled,
-        amoled = state.isAmoledThemeEnabled
+        amoled = state.isAmoledThemeEnabled,
+        seedColor = state.seedColor
     ) {
         Surface {
             ProvideAppHaptics(enabled = state.isHapticsEnabled) {

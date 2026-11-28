@@ -1,6 +1,7 @@
 package com.charan.unloop.presentation.settings
 
 import android.net.Uri
+import androidx.compose.ui.graphics.Color
 import com.charan.unloop.data.model.ThemeOptions
 import com.charan.unloop.data.model.TimeFormatOptions
 
@@ -25,4 +26,6 @@ sealed interface SettingsEvent {
     data class OnBackupDestinationSelected(val uri : Uri) : SettingsEvent
 
     data class OnBackupFileSelected(val uri : Uri) : SettingsEvent
+
+    data class OnSeedColorSelect(val seedColor : Color) : SettingsEvent
 }
